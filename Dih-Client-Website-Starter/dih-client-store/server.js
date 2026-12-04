@@ -57,15 +57,19 @@ app.post("/api/create-stripe-checkout", async (_req, res) => {
   try {
     if (!stripe) return res.status(503).json({ error: "Card payments are not configured yet." });
     const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      line_items: [{
-        price_data: {
-          currency: "eur",
-          product_data: { name: "Dih Client Minecraft Mod" },
-          unit_amount: 1000
-        },
-        quantity: 1
-      }],
+      
+managed_payments: { enabled: false },
+mode: "payment",
+managed_payments: { enabled: false },
+line_items: [{
+  price_data: {
+    currency: "eur",
+    product_data: { name: "Dih Client Minecraft Mod" },
+    unit_amount: 1000
+  },
+  quantity: 1
+}],
+
       success_url: `${BASE_URL}/success.html?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${BASE_URL}/?cancelled=1`,
       metadata: { product: "dih-client-mod" }
