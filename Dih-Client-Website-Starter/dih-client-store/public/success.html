@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Payment confirmed — Dih Client</title><link rel="stylesheet" href="/style.css"></head>
+<body><main><section class="success"><div class="eyebrow">PAYMENT STATUS</div><h1>Thanks for<br><span>your order.</span></h1><p class="intro" id="status">Verifying your payment securely…</p><a id="download" hidden>Download Dih Client</a></section></main>
+<script>
+(async()=>{
+ const status=document.getElementById("status"), link=document.getElementById("download");
+ const id=new URLSearchParams(location.search).get("session_id");
+ if(!id){status.textContent="No checkout session was found. Please contact the store owner.";return;}
+ try{
+  const r=await fetch("/api/stripe-success?session_id="+encodeURIComponent(id));
+  const data=await r.json();
+  if(!r.ok) throw new Error(data.error||"Payment verification failed.");
+  status.textContent="Your €10 payment is confirmed. Your download is ready.";
+  link.href=data.downloadUrl;link.hidden=false;
+ }catch(e){status.textContent=e.message;}
+})();
+</script></body></html>

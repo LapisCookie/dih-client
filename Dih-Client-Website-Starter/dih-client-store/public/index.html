@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Get the Dih Client Minecraft mod for €10.">
+  <title>Dih Client — Minecraft Mod</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top"><a class="brand" href="/">DIH<span>.</span>CLIENT</a><span class="secure">DIGITAL DOWNLOAD</span></header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">THE CLIENT EXPERIENCE</div>
+      <h1>Make your<br><span>Minecraft</span> yours.</h1>
+      <p class="intro">Get the Dih Client mod in one simple purchase. Pay securely and download after payment is confirmed.</p>
+      <div class="product">
+        <div class="product-icon">D</div>
+        <div><strong>Dih Client</strong><small>Minecraft mod · Digital download</small></div>
+        <div class="price">€10.00</div>
+      </div>
+      <div class="checkout">
+        <h2>Get instant access</h2>
+        <p class="muted">Choose your payment method</p>
+        <button id="cardButton" class="pay primary">Pay €10 with card <span>→</span></button>
+        <div class="or"><i></i> OR <i></i></div>
+        <div id="paypal-button-container"></div>
+        <p id="message" class="message" role="status"></p>
+        <p class="fine">Your download link appears only after the payment provider confirms your €10 payment.</p>
+      </div>
+    </section>
+  </main>
+  <footer><span>© <span id="year"></span> Dih Client</span><span>Independent Minecraft mod project</span></footer>
+  <script src="/store.js"></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+    document.getElementById("cardButton").addEventListener("click", async () => {
+      const button = document.getElementById("cardButton");
+      const message = document.getElementById("message");
+      button.disabled = true; message.textContent = "Opening secure checkout…";
+      try {
+        const r = await fetch("/api/create-stripe-checkout", { method: "POST" });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || "Checkout unavailable.");
+        location.href = data.url;
+      } catch (e) { message.textContent = e.message; button.disabled = false; }
+    });
+  </script>
+</body>
+</html>
